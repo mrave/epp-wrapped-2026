@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Inbar's 2026 EPP Wrapped</title>
+<style>
+  :root {
+    --bg: #0b0b0f;
+    --card-w: 430px;
+    --card-h: 740px;
+    --green: #1DB954;
+    --lime: #C8FF00;
+    --pink: #FF3B9A;
+    --purple: #8A2BE2;
+    --orange: #FF6B2C;
+    --cyan: #00E5FF;
+    --text: #FFFFFF;
+    --muted: rgba(255,255,255,0.78);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at 20% 20%, #1c1033 0%, #0b0b0f 65%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    user-select: none;
+  }
+
+  .stage {
+    position: relative;
+    width: 100%;
+    max-width: var(--card-w);
+    height: var(--card-h);
+    border-radius: 28px;
+    overflow: hidden;
+    box-shadow: 0 28px 80px rgba(0,0,0,0.65), 0 0 0 1px rgba(255,255,255,0.12);
+    background: #121218;
+  }
+
+  /* Story progress bars */
+  .progress-bar {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    right: 14px;
+    display: flex;
+    gap: 6px;
+    z-index: 30;
+  }
+  .seg {
+    flex: 1;
+    height: 4px;
+    background: rgba(255,255,255,0.28);
+    border-radius: 99px;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .seg-fill {
+    height: 100%;
+    width: 0%;
+    background: #fff;
+    border-radius: 99px;
+    transition: width 0.35s ease;
+  }
+  .seg.done .seg-fill { width: 100%; }
+  .seg.active .seg-fill { width: 100%; background: var(--lime); }
+
+  /* Slides */
+  .slide {
+    position: absolute;
+    inset: 0;
+    padding: 46px 26px 76px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.97);
+    transition: opacity 0.38s ease, transform 0.38s ease;
+    overflow-y: auto;
+  }
+  .slide.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: scale(1);
+  }
+
+  /* Backgrounds per slide */
+  .bg-1 { background: linear-gradient(145deg, #1DB954 0%, #0d3b26 52%, #0b0b0f 100%); }
+  .bg-2 { background: linear-gradient(145deg, #7928CA 0%, #FF0080 65%, #1a0b2e 100%); }
+  .bg-3 { background: linear-gradient(145deg, #FF6B2C 0%, #D91E5B 58%, #1f0a1d 100%); }
+  .bg-4 { background: linear-gradient(145deg, #00B4D8 0%, #5E17EB 65%, #0e0824 100%); }
+  .bg-5 { background: linear-gradient(145deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%); }
+  .bg-6 { background: linear-gradient(145deg, #111827 0%, #064e3b 55%, #022c22 100%); }
+  .bg-7 { background: linear-gradient(155deg, #141414 0%, #1DB954 140%); }
+
+  .eyebrow {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.85);
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: 38px;
+    line-height: 1.05;
+    font-weight: 900;
+    letter-spacing: -1px;
+  }
+  h2 {
+    font-size: 30px;
+    line-height: 1.1;
+    font-weight: 900;
+    letter-spacing: -0.7px;
+  }
+  .big-num {
+    font-size: 56px;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -2px;
+    color: var(--lime);
+    margin: 12px 0 6px;
+  }
+  .sub {
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  .pill {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.16);
+    backdrop-filter: blur(8px);
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 10px;
+  }
+
+  .card {
+    background: rgba(0,0,0,0.32);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 18px;
+    padding: 16px;
+    backdrop-filter: blur(10px);
+  }
+
+  .list-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    font-size: 14px;
+  }
+  .list-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .rank {
+    font-weight: 900;
+    font-size: 18px;
+    width: 28px;
+    color: var(--lime);
+  }
+  .row-main { flex: 1; padding-right: 8px; }
+  .row-title { font-weight: 700; }
+  .row-sub { font-size: 12px; color: var(--muted); }
+  .row-val { font-weight: 800; text-align: right; }
+
+  .bar-wrap { margin: 10px 0; }
+  .bar-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 5px; }
+  .bar-track { height: 10px; background: rgba(255,255,255,0.14); border-radius: 99px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 99px; background: var(--lime); }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .mini-stat {
+    background: rgba(255,255,255,0.1);
+    border-radius: 14px;
+    padding: 12px;
+  }
+  .mini-stat .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); font-weight: 700; }
+  .mini-stat .v { font-size: 20px; font-weight: 900; margin-top: 4px; color: #fff; }
+
+  .badge-hero {
+    text-align: center;
+    padding: 20px 14px;
+    background: linear-gradient(135deg, rgba(200,255,0,0.18), rgba(29,185,84,0.22));
+    border: 1px solid rgba(200,255,0,0.45);
+    border-radius: 20px;
+  }
+  .badge-emoji { font-size: 54px; margin-bottom: 6px; }
+
+  /* Controls */
+  .controls {
+    position: absolute;
+    bottom: 16px;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 30;
+  }
+  .btn {
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.22);
+    color: #fff;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+  .btn:hover { background: rgba(255,255,255,0.28); }
+  .btn:active { transform: scale(0.96); }
+  .btn-primary { background: var(--lime); color: #0b0b0f; border-color: transparent; }
+  .btn-primary:hover { background: #d9ff4d; }
+  .page-ind { font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.75); }
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+  <div class="progress-bar" id="progressBar"></div>
+
+  <!-- SLIDE 1: INTRO -->
+  <section class="slide bg-1 active">
+    <div>
+      <div class="eyebrow">2026 EPP WRAPPED</div>
+      <h1>Your friends really love Apple.<br>And your discount.</h1>
+      <p class="sub" style="margin-top:12px;">You turned your Employee Purchase Program into a full-blown boutique this year.</p>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow" style="color:var(--lime);">TOTAL HARDWARE MOVED</div>
+      <div class="big-num">₪62,229</div>
+      <p class="sub">Across <strong>20 Apple products</strong> for <strong>14 lucky friends</strong> (including a friend-of-a-friend!).</p>
+      <div class="pill">🍎 ~16.8% of a small car, 100% pure generosity</div>
+    </div>
+
+    <div class="mini-stat" style="text-align:center;">
+      <div class="k">15% Net Reimbursement</div>
+      <div class="v" style="color:var(--lime); font-size:28px;">₪9,333.00</div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: TOP CATEGORY -->
+  <section class="slide bg-2">
+    <div>
+      <div class="eyebrow">YOUR #1 OBSESSION</div>
+      <h2>You were basically an iPhone Pop-Up Store.</h2>
+      <p class="sub" style="margin-top:8px;">More than half of every shekel spent went straight into pockets and palms.</p>
+    </div>
+
+    <div class="card">
+      <div class="bar-wrap">
+        <div class="bar-head"><span>📱 iPhone (7 units)</span><span>₪32,280 (51.9%)</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:100%; background:#C8FF00;"></div></div>
+      </div>
+      <div class="bar-wrap">
+        <div class="bar-head"><span>💻 MacBook (5 units)</span><span>₪18,456 (29.7%)</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:57%; background:#00E5FF;"></div></div>
+      </div>
+      <div class="bar-wrap">
+        <div class="bar-head"><span>⌚ Watch (3 units)</span><span>₪6,688 (10.7%)</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:21%; background:#FF9F0A;"></div></div>
+      </div>
+      <div class="bar-wrap">
+        <div class="bar-head"><span>📲 iPad (1 unit)</span><span>₪2,899 (4.7%)</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:9%; background:#FF3B9A;"></div></div>
+      </div>
+      <div class="bar-wrap">
+        <div class="bar-head"><span>🎧 AirPods (3 units)</span><span>₪1,807 (2.9%)</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:6%; background:#A78BFA;"></div></div>
+      </div>
+      <div class="bar-wrap" style="margin-bottom:0;">
+        <div class="bar-head"><span>🔌 Accessories (1 unit)</span><span>₪99 (0.2%)</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:2%; background:#fff;"></div></div>
+      </div>
+    </div>
+
+    <div class="pill">🏆 Top Track: "Another iPhone, Please" — 7 plays</div>
+  </section>
+
+  <!-- SLIDE 3: TOP FRIENDS -->
+  <section class="slide bg-3">
+    <div>
+      <div class="eyebrow">YOUR TOP FANS</div>
+      <h2>The EPP VIP Lounge</h2>
+      <p class="sub" style="margin-top:6px;">These legends kept your spreadsheet alive and your credit card warm.</p>
+    </div>
+
+    <div class="card">
+      <div class="list-row">
+        <div class="rank">#1</div>
+        <div class="row-main">
+          <div class="row-title">Rani Laor 👑</div>
+          <div class="row-sub">MacBook + iPhone + Watch (3 items)</div>
+        </div>
+        <div class="row-val">₪14,087</div>
+      </div>
+      <div class="list-row">
+        <div class="rank">#2</div>
+        <div class="row-main">
+          <div class="row-title">Hila Kop</div>
+          <div class="row-sub">2× MacBook + Watch (3 items)</div>
+        </div>
+        <div class="row-val">₪10,987</div>
+      </div>
+      <div class="list-row">
+        <div class="rank">#3</div>
+        <div class="row-main">
+          <div class="row-title">Shani from Hush</div>
+          <div class="row-sub">1× Mega iPhone (Biggest single order!)</div>
+        </div>
+        <div class="row-val">₪7,203</div>
+      </div>
+      <div class="list-row">
+        <div class="rank">#4</div>
+        <div class="row-main">
+          <div class="row-title">Yahav</div>
+          <div class="row-sub">1× iPhone</div>
+        </div>
+        <div class="row-val">₪5,299</div>
+      </div>
+      <div class="list-row">
+        <div class="rank">#5</div>
+        <div class="row-main">
+          <div class="row-title">Assaf (Micha's Friend)</div>
+          <div class="row-sub">1× iPhone (Friend-of-a-friend unlock!)</div>
+        </div>
+        <div class="row-val">₪5,000</div>
+      </div>
+    </div>
+
+    <div class="pill">✨ Honorable Mention: Roei Azatchi for the ₪99 Accessories!</div>
+  </section>
+
+  <!-- SLIDE 6: PERSONALITY -->
+  <section class="slide bg-6">
+    <div>
+      <div class="eyebrow">YOUR 2026 EPP PERSONA</div>
+      <h2>We analyzed your spreadsheet energy...</h2>
+    </div>
+
+    <div class="badge-hero">
+      <div class="badge-emoji">🎅🍎</div>
+      <h2 style="color:var(--lime);">The Silicon Santa</h2>
+      <p class="sub" style="margin-top:8px;">
+        You're the go-to Apple plug for 14 people—including friends of friends. Whether it's US-site gymnastics or double MacBook drops, you never say no to an upgrade.
+      </p>
+    </div>
+
+    <div class="grid-2">
+      <div class="mini-stat">
+        <div class="k">Repeat Customers</div>
+        <div class="v">4 friends</div>
+      </div>
+      <div class="mini-stat">
+        <div class="k">Most Loyal Duo</div>
+        <div class="v">Rani &amp; Hila K.</div>
+      </div>
+    </div>
+
+    <div class="pill">🧬 Aura: "Hey quick question, do you still have EPP left?"</div>
+  </section>
+
+  <!-- SLIDE 7: SHARE CARD -->
+  <section class="slide bg-7">
+    <div>
+      <div class="eyebrow">2026 EPP WRAPPED • INBAR</div>
+      <h2>That's a wrap!</h2>
+    </div>
+
+    <div class="card" style="background:rgba(0,0,0,0.45);">
+      <div class="grid-2" style="margin-bottom:12px;">
+        <div class="mini-stat">
+          <div class="k">Items</div>
+          <div class="v">20</div>
+        </div>
+        <div class="mini-stat">
+          <div class="k">Friends</div>
+          <div class="v">14</div>
+        </div>
+        <div class="mini-stat">
+          <div class="k">Total Spend</div>
+          <div class="v">₪62,229</div>
+        </div>
+        <div class="mini-stat">
+          <div class="k">Net Reimb.</div>
+          <div class="v" style="color:var(--lime);">₪9,333</div>
+        </div>
+      </div>
+      <div class="list-row">
+        <div class="row-main"><div class="row-title">Top Product</div></div>
+        <div class="row-val">📱 iPhone (7)</div>
+      </div>
+      <div class="list-row">
+        <div class="row-main"><div class="row-title">Top VIP</div></div>
+        <div class="row-val">👑 Rani Laor</div>
+      </div>
+    </div>
+
+    <p class="sub" style="text-align:center;">Keep this card handy for 2027's "Wait, can you check the US site?" requests 😉</p>
+  </section>
+
+  <div class="controls">
+    <button class="btn" id="prevBtn">← Back</button>
+    <span class="page-ind" id="pageInd">1 / 7</span>
+    <button class="btn btn-primary" id="nextBtn">Next →</button>
+  </div>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const progressBar = document.getElementById('progressBar');
+  const pageInd = document.getElementById('pageInd');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  let idx = 0;
+
+  slides.forEach((_, i) => {
+    const seg = document.createElement('div');
+    seg.className = 'seg';
+    seg.innerHTML = '<div class="seg-fill"></div>';
+    seg.addEventListener('click', () => go(i));
+    progressBar.appendChild(seg);
+  });
+
+  const segs = Array.from(document.querySelectorAll('.seg'));
+
+  function go(n) {
+    idx = (n + slides.length) % slides.length;
+    slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+    segs.forEach((seg, i) => {
+      seg.classList.toggle('done', i < idx);
+      seg.classList.toggle('active', i === idx);
+    });
+    pageInd.textContent = `${idx + 1} / ${slides.length}`;
+    nextBtn.textContent = idx === slides.length - 1 ? 'Replay ↻' : 'Next →';
+  }
+
+  prevBtn.addEventListener('click', () => go(idx - 1));
+  nextBtn.addEventListener('click', () => go(idx + 1));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') go(idx + 1);
+    if (e.key === 'ArrowLeft') go(idx - 1);
+  });
+
+  go(0);
+</script>
+</body>
+</html>
